@@ -8,7 +8,7 @@ on:
       - feature/nova-premium-customization
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 jobs:
