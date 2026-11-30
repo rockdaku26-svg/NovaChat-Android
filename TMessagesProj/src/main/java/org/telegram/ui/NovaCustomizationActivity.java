@@ -128,8 +128,7 @@ public class NovaCustomizationActivity extends BaseFragment {
                     if(r.id==1001)value=String.valueOf(SharedConfig.fontSize)+" sp";
                     if(r.id==1002)value=String.valueOf(SharedConfig.bubbleRadius)+" dp";
                     if(r.id==1003)value=SharedConfig.useSystemBoldFont?"On":"Off";
-                    if(r.id==1004)value=SharedConfig.chatBubbles?"On":"Off";
-                    ((TextSettingsCell)v).setTextAndValue(r.title,value,true);
+                            ((TextSettingsCell)v).setTextAndValue(r.title,value,true);
                 } else if(v instanceof TextView){((TextView)v).setText(r.title+"\n"+r.subtitle);((TextView)v).setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));}
             }
         });
@@ -145,7 +144,6 @@ public class NovaCustomizationActivity extends BaseFragment {
         rows.add(new Row(TYPE_SETTING,1001,"Message font size",null));
         rows.add(new Row(TYPE_SETTING,1002,"Message bubble corners",null));
         rows.add(new Row(TYPE_SETTING,1003,"System bold font",null));
-        rows.add(new Row(TYPE_SETTING,1004,"Chat bubbles",null));
         rows.add(new Row(TYPE_INFO,0,"More NOVA controls","Use the native Theme Editor for per-element colors and wallpapers. Custom notification sounds and app-lock controls are not included until their dedicated implementations are added."));
         rows.add(new Row(TYPE_SETTING,1005,"Open advanced theme editor","Telegram theme editor"));
         rows.add(new Row(TYPE_SETTING,1006,"Open app icon selector","Native app icons"));
@@ -158,7 +156,6 @@ public class NovaCustomizationActivity extends BaseFragment {
             case 1001: chooseNumber("Message font size",SharedConfig.fontSize,12,24,n->{SharedConfig.fontSize=n;saveInt("fons_size",n);SharedConfig.fontSizeIsDefault=false;Theme.createCommonMessageResources();listView.getAdapter().notifyDataSetChanged();}); break;
             case 1002: chooseNumber("Message bubble corners",SharedConfig.bubbleRadius,8,28,n->{SharedConfig.bubbleRadius=n;saveInt("bubbleRadius",n);listView.getAdapter().notifyDataSetChanged();}); break;
             case 1003: SharedConfig.toggleUseSystemBoldFont();listView.getAdapter().notifyDataSetChanged();break;
-            case 1004: SharedConfig.chatBubbles=!SharedConfig.chatBubbles;MessagesController.getGlobalMainSettings().edit().putBoolean("chatBubbles",SharedConfig.chatBubbles).apply();listView.getAdapter().notifyDataSetChanged();break;
             case 1005: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
             case 1006: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
             case 1007: presentFragment(new NotificationsSettingsActivity());break;
@@ -183,7 +180,7 @@ public class NovaCustomizationActivity extends BaseFragment {
         accent.accentColor=palette.start;accent.accentColor2=palette.end;accent.myMessagesAccentColor=palette.end;accent.myMessagesGradientAccentColor1=palette.start;accent.myMessagesGradientAccentColor2=palette.end;accent.myMessagesGradientAccentColor3=0;accent.myMessagesAnimated=false;
         accent.parentTheme=info;
         Theme.saveThemeAccents(info,true,false,false,false);
-        Theme.switchThemeWithReveal(info, Theme.isCurrentThemeNight(), info.currentAccentId, null);
+        Theme.switchThemeWithReveal(info, false, info.currentAccentId, null);
         Toast.makeText(getParentActivity(), "Applied "+palette.name, Toast.LENGTH_SHORT).show();
     }
 }
