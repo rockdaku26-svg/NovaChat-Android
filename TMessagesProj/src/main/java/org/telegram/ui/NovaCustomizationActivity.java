@@ -151,7 +151,7 @@ public class NovaCustomizationActivity extends BaseFragment {
         if(position<0||position>=rows.size())return; Row r=rows.get(position);
         if(r.id>=2000){ applyPalette(PALETTES[r.id-2000]); return; }
         switch(r.id){
-            case 1001: chooseNumber("Message font size",SharedConfig.fontSize,12,24,n->{SharedConfig.fontSize=n;saveInt("font_size",n);SharedConfig.fontSizeIsDefault=false;Theme.createCommonMessageResources();listView.getAdapter().notifyDataSetChanged();}); break;
+            case 1001: chooseNumber("Message font size",SharedConfig.fontSize,12,24,n->{SharedConfig.fontSize=n;saveInt("fons_size",n);SharedConfig.fontSizeIsDefault=false;Theme.createCommonMessageResources();listView.getAdapter().notifyDataSetChanged();}); break;
             case 1002: chooseNumber("Message bubble corners",SharedConfig.bubbleRadius,8,28,n->{SharedConfig.bubbleRadius=n;saveInt("bubbleRadius",n);listView.getAdapter().notifyDataSetChanged();}); break;
             case 1003: SharedConfig.toggleUseSystemBoldFont();listView.getAdapter().notifyDataSetChanged();break;
             case 1005: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
