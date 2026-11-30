@@ -93,7 +93,7 @@ public class NovaCustomizationActivity extends BaseFragment {
         new Palette("Turquoise", 0xFF164E63, 0xFF22D3EE,
         new Palette("Aqua", 0xFF155E75, 0xFF67E8F9,
         new Palette("Lava", 0xFF450A0A, 0xFFFB7185,
-        new Palette("Inferno", 0xFF7F1D1D, 0xFFF97316
+        new Palette("Inferno", 0xFF7F1D1D, 0xFFF97316)
     };
     private static class Palette { final String name; final int start,end; Palette(String n,int s,int e){name=n;start=s;end=e;} }
     private static class Row { int type,id; String title,subtitle; Row(int t,int i,String a,String b){type=t;id=i;title=a;subtitle=b;} }
