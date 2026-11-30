@@ -1,19 +1,18 @@
-
 name: NOVA CHAT Android APK
 
 on:
   workflow_dispatch:
-  
   push:
     branches:
       - master
       - feature/nova-premium-customization
+
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    name: Build NOVA CHAT
+    name: Build and verify NOVA CHAT APK
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -36,9 +35,9 @@ jobs:
       - name: Install Android dependencies
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.2.12479018" \
+          sdkmanager "platforms;android-36" \\
+            "build-tools;36.0.0" \\
+            "ndk;27.2.12479018" \\
             "cmake;3.22.1"
 
       - name: Configure NOVA CHAT API credentials
@@ -50,46 +49,60 @@ jobs:
           import os, re
           from pathlib import Path
 
+          api_id = os.environ.get("TG_API_ID", "").strip()
+          api_hash = os.environ.get("TG_API_HASH", "").strip()
+          if not api_id.isdigit() or not api_hash:
+              raise SystemExit("TG_API_ID and TG_API_HASH repository secrets are required.")
+
           p = Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
           s = p.read_text()
-
-          api_id = os.environ["TG_API_ID"]
-          api_hash = os.environ["TG_API_HASH"]
-
-          s = re.sub(
-              r'public static int APP_ID\s*=\s*\d+;',
-              f'public static int APP_ID = {int(api_id)};',
-              s
-          )
-
-          s = re.sub(
-              r'public static String APP_HASH\s*=\s*"[^"]*";',
-              f'public static String APP_HASH = "{api_hash}";',
-              s
-          )
-
+          s = re.sub(r'public static int APP_ID\\s*=\\s*\\d+;',
+                     f'public static int APP_ID = {int(api_id)};', s)
+          s = re.sub(r'public static String APP_HASH\\s*=\\s*"[^"]*";',
+                     f'public static String APP_HASH = "{api_hash}";', s)
           p.write_text(s)
-          print("API credentials configured for this build.")
+          print("NOVA Telegram API credentials configured.")
+
           PY
 
       - name: Build debug APK
         run: |
           chmod +x gradlew
           ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
-          # Verify the generated APK before publishing the artifact.
           APK_PATH="$(find TMessagesProj_App/build/outputs/apk/afat/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
           test -n "$APK_PATH"
           test -s "$APK_PATH"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_PATH"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK_PATH" | tee apk-badging.txt
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK_PATH"
+          "$BUILD_TOOLS/aapt" dump badging "$APK_PATH" | tee apk-badging.txt
           grep -q "package: name='com.nova.chat.beta'" apk-badging.txt
           mkdir -p dist
-          cp "$APK_PATH" dist/NOVA-CHAT-arm.apk
-          sha256sum dist/NOVA-CHAT-arm.apk | tee dist/SHA256SUMS.txt
+          cp "$APK_PATH" dist/NOVA-CHAT.apk
+          sha256sum dist/NOVA-CHAT.apk | tee dist/SHA256SUMS.txt
+          unzip -t dist/NOVA-CHAT.apk
 
-      - name: Upload APK
+      - name: Upload direct APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-CHAT-ANDROID-APK
+          name: NOVA-CHAT-APK-DIRECT
           path: dist/*
           if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish direct APK GitHub Release
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/feature/nova-premium-customization'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nova-debug-latest
+          name: NOVA CHAT — Latest Android APK
+          prerelease: true
+          make_latest: false
+          body: |
+            Direct APK download for Android.
+
+            This is a debug/pre-release build. It is not a production-signed public release.
+            Install only if you trust this build. SHA256 is attached as SHA256SUMS.txt.
+          files: |
+            dist/NOVA-CHAT.apk
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
