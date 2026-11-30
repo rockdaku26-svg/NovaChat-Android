@@ -145,9 +145,11 @@ public class NovaCustomizationActivity extends BaseFragment {
         rows.add(new Row(TYPE_SETTING,1002,"Message bubble corners",null));
         rows.add(new Row(TYPE_SETTING,1003,"System bold font",null));
         rows.add(new Row(TYPE_INFO,0,"More NOVA controls","Use the native Theme Editor for per-element colors and wallpapers. Custom notification sounds and app-lock controls are not included until their dedicated implementations are added."));
-        rows.add(new Row(TYPE_SETTING,1005,"Open advanced theme editor","Telegram theme editor"));
-        rows.add(new Row(TYPE_SETTING,1006,"Open app icon selector","Native app icons"));
-        rows.add(new Row(TYPE_SETTING,1007,"Open notification settings","Notification sounds and categories"));
+        rows.add(new Row(TYPE_HEADER,0,"NATIVE TELEGRAM FEATURES",null));
+        rows.add(new Row(TYPE_SETTING,1005,"Themes & app icons","Native theme editor and launcher icon selector"));
+        rows.add(new Row(TYPE_SETTING,1007,"Notification sound settings","Native notification categories and sounds"));
+        rows.add(new Row(TYPE_SETTING,1008,"Privacy & app lock settings","Native passcode and privacy controls"));
+        rows.add(new Row(TYPE_SETTING,1009,"Chat folders & organization","Native chat folders and filters"));
     }
     private void onRowClick(int position){
         if(position<0||position>=rows.size())return; Row r=rows.get(position);
@@ -159,6 +161,8 @@ public class NovaCustomizationActivity extends BaseFragment {
             case 1005: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
             case 1006: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
             case 1007: presentFragment(new NotificationsSettingsActivity());break;
+            case 1008: presentFragment(new PrivacySettingsActivity());break;
+            case 1009: presentFragment(new FiltersSetupActivity());break;
         }
     }
     private interface IntCallback { void done(int value); }
