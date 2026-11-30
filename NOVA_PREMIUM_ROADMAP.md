@@ -25,3 +25,10 @@ NOVA CHAT is an independently branded Android messaging client built from the Te
 
 ## Working branch
 Premium customization work is developed on `feature/nova-premium-customization` before review and merge to `master`.
+
+
+## Build status and implementation boundaries
+- The NOVA customization screen currently includes 60 selectable accent palettes and adjustable message font size, bubble corner radius, and system-bold preference.
+- Palette changes use the active Telegram theme accent system; themes without editable accents are left unchanged.
+- Notification sounds, app lock, custom bubble rendering, and advanced animation controls remain native/upstream or planned work; they are not represented as completed NOVA-specific features.
+- CI validates the `com.nova.chat.beta` debug APK, verifies APK signing integrity, and publishes a pre-release artifact only after a successful build.
