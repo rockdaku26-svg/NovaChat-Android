@@ -171,7 +171,26 @@ public class NovaCustomizationActivity extends BaseFragment {
     }
     private void saveInt(String key,int value){ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", android.app.Activity.MODE_PRIVATE).edit().putInt(key,value).apply();}
     private void applyPalette(Palette palette){
-        // Accent application is theme-version dependent; use supported theme notification refresh.
-        Toast.makeText(getParentActivity(), "Palette selected: "+palette.name+". Accent application will be enabled after theme API compatibility is finalized.", Toast.LENGTH_SHORT).show();
+        Theme.ThemeInfo info = Theme.getCurrentTheme();
+        if (info == null) {
+            Toast.makeText(getParentActivity(), "No active theme is available.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Theme.ThemeAccent accent = info.getAccent(true);
+        if (accent == null) {
+            Toast.makeText(getParentActivity(), "This theme does not support editable accent palettes.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        accent.accentColor = palette.start;
+        accent.accentColor2 = palette.end;
+        accent.myMessagesAccentColor = palette.end;
+        accent.myMessagesGradientAccentColor1 = palette.start;
+        accent.myMessagesGradientAccentColor2 = palette.end;
+        accent.myMessagesGradientAccentColor3 = 0;
+        accent.myMessagesAnimated = false;
+        accent.parentTheme = info;
+        Theme.saveThemeAccents(info, true, false, false, false);
+        Theme.switchThemeWithReveal(info, info == Theme.getCurrentNightTheme(), info.currentAccentId, null);
+        Toast.makeText(getParentActivity(), "Applied " + palette.name, Toast.LENGTH_SHORT).show();
     }
 }
