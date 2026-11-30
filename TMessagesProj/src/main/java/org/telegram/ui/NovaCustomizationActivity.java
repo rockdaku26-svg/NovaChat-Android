@@ -1,17 +1,14 @@
 package org.telegram.ui;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.content.SharedPreferences;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -21,7 +18,6 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextSettingsCell;
-import org.telegram.ui.Cells.TextCheckCell;
 import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SeekBarView;
@@ -34,65 +30,65 @@ public class NovaCustomizationActivity extends BaseFragment {
     private List<Row> rows = new ArrayList<>();
     private static final int TYPE_HEADER=0, TYPE_INFO=1, TYPE_THEME=2, TYPE_SETTING=3, TYPE_SLIDER=4;
     private static final Palette[] PALETTES = new Palette[]{
-        new Palette("Nova Blue", 0xFF123B72, 0xFF2F80ED,
-        new Palette("Nebula Violet", 0xFF35135F, 0xFF8B5CF6,
-        new Palette("Electric Cyan", 0xFF073B4C, 0xFF06B6D4,
-        new Palette("Solar Gold", 0xFF5C3A00, 0xFFF5B942,
-        new Palette("Crimson Pulse", 0xFF5B1021, 0xFFF04462,
-        new Palette("Emerald Glow", 0xFF123F2C, 0xFF31C48D,
-        new Palette("Arctic Frost", 0xFF193047, 0xFFA8D8F0,
-        new Palette("Midnight", 0xFF080D1C, 0xFF1D2945,
-        new Palette("Ocean Deep", 0xFF082F49, 0xFF0284C7,
-        new Palette("Aurora Green", 0xFF064E3B, 0xFF34D399,
-        new Palette("Rose Quartz", 0xFF6B2147, 0xFFF9A8D4,
-        new Palette("Sapphire", 0xFF172554, 0xFF60A5FA,
-        new Palette("Amethyst", 0xFF3B0764, 0xFFC084FC,
-        new Palette("Amber", 0xFF78350F, 0xFFFBBF24,
-        new Palette("Ruby", 0xFF7F1D1D, 0xFFFB7185,
-        new Palette("Jade", 0xFF064E3B, 0xFF6EE7B7,
-        new Palette("Skyline", 0xFF0C4A6E, 0xFF38BDF8,
-        new Palette("Galaxy", 0xFF312E81, 0xFFA78BFA,
-        new Palette("Cosmic Dust", 0xFF272044, 0xFFE879F9,
-        new Palette("Starlight", 0xFF172554, 0xFFE0E7FF,
-        new Palette("Moonlight", 0xFF1E293B, 0xFFCBD5E1,
-        new Palette("Deep Space", 0xFF020617, 0xFF334155,
-        new Palette("Blue Flame", 0xFF1E3A8A, 0xFF38BDF8,
-        new Palette("Iceberg", 0xFF164E63, 0xFFBAE6FD,
-        new Palette("Cyberpunk", 0xFF3B0764, 0xFFF472B6,
-        new Palette("Laser Pink", 0xFF831843, 0xFFF0ABFC,
-        new Palette("Neon Lime", 0xFF365314, 0xFFA3E635,
-        new Palette("Ultraviolet", 0xFF312E81, 0xFFC4B5FD,
-        new Palette("Magenta Rush", 0xFF701A75, 0xFFF0ABFC,
-        new Palette("Coral Reef", 0xFF164E63, 0xFF67E8F9,
-        new Palette("Tropical", 0xFF134E4A, 0xFF2DD4BF,
-        new Palette("Mint", 0xFF064E3B, 0xFFA7F3D0,
-        new Palette("Forest", 0xFF14532D, 0xFF86EFAC,
-        new Palette("Pine", 0xFF365314, 0xFFBEF264,
-        new Palette("Lavender", 0xFF4C1D95, 0xFFDDD6FE,
-        new Palette("Lilac", 0xFF581C87, 0xFFE9D5FF,
-        new Palette("Orchid", 0xFF701A75, 0xFFF5D0FE,
-        new Palette("Peach", 0xFF7C2D12, 0xFFFDBA74,
-        new Palette("Sunset", 0xFF7F1D1D, 0xFFFDBA74,
-        new Palette("Dusk", 0xFF312E81, 0xFFA5B4FC,
-        new Palette("Dawn", 0xFF78350F, 0xFFFDE68A,
-        new Palette("Sandstone", 0xFF44403C, 0xFFD6D3D1,
-        new Palette("Copper", 0xFF7C2D12, 0xFFFDBA74,
-        new Palette("Bronze", 0xFF713F12, 0xFFFDE68A,
-        new Palette("Silver", 0xFF334155, 0xFFE2E8F0,
-        new Palette("Platinum", 0xFF1E293B, 0xFFE2E8F0,
-        new Palette("Graphite", 0xFF0F172A, 0xFF64748B,
-        new Palette("Charcoal", 0xFF111827, 0xFF475569,
-        new Palette("Obsidian", 0xFF111827, 0xFF374151,
-        new Palette("Onyx", 0xFF18181B, 0xFFA1A1AA,
-        new Palette("Cloud", 0xFF334155, 0xFFF8FAFC,
-        new Palette("Pearl", 0xFF44403C, 0xFFFAE8FF,
-        new Palette("Denim", 0xFF1E3A8A, 0xFF93C5FD,
-        new Palette("Cobalt", 0xFF1D4ED8, 0xFF60A5FA,
-        new Palette("Indigo", 0xFF312E81, 0xFF818CF8,
-        new Palette("Teal", 0xFF134E4A, 0xFF5EEAD4,
-        new Palette("Turquoise", 0xFF164E63, 0xFF22D3EE,
-        new Palette("Aqua", 0xFF155E75, 0xFF67E8F9,
-        new Palette("Lava", 0xFF450A0A, 0xFFFB7185,
+        new Palette("Nova Blue", 0xFF123B72, 0xFF2F80ED),
+        new Palette("Nebula Violet", 0xFF35135F, 0xFF8B5CF6),
+        new Palette("Electric Cyan", 0xFF073B4C, 0xFF06B6D4),
+        new Palette("Solar Gold", 0xFF5C3A00, 0xFFF5B942),
+        new Palette("Crimson Pulse", 0xFF5B1021, 0xFFF04462),
+        new Palette("Emerald Glow", 0xFF123F2C, 0xFF31C48D),
+        new Palette("Arctic Frost", 0xFF193047, 0xFFA8D8F0),
+        new Palette("Midnight", 0xFF080D1C, 0xFF1D2945),
+        new Palette("Ocean Deep", 0xFF082F49, 0xFF0284C7),
+        new Palette("Aurora Green", 0xFF064E3B, 0xFF34D399),
+        new Palette("Rose Quartz", 0xFF6B2147, 0xFFF9A8D4),
+        new Palette("Sapphire", 0xFF172554, 0xFF60A5FA),
+        new Palette("Amethyst", 0xFF3B0764, 0xFFC084FC),
+        new Palette("Amber", 0xFF78350F, 0xFFFBBF24),
+        new Palette("Ruby", 0xFF7F1D1D, 0xFFFB7185),
+        new Palette("Jade", 0xFF064E3B, 0xFF6EE7B7),
+        new Palette("Skyline", 0xFF0C4A6E, 0xFF38BDF8),
+        new Palette("Galaxy", 0xFF312E81, 0xFFA78BFA),
+        new Palette("Cosmic Dust", 0xFF272044, 0xFFE879F9),
+        new Palette("Starlight", 0xFF172554, 0xFFE0E7FF),
+        new Palette("Moonlight", 0xFF1E293B, 0xFFCBD5E1),
+        new Palette("Deep Space", 0xFF020617, 0xFF334155),
+        new Palette("Blue Flame", 0xFF1E3A8A, 0xFF38BDF8),
+        new Palette("Iceberg", 0xFF164E63, 0xFFBAE6FD),
+        new Palette("Cyberpunk", 0xFF3B0764, 0xFFF472B6),
+        new Palette("Laser Pink", 0xFF831843, 0xFFF0ABFC),
+        new Palette("Neon Lime", 0xFF365314, 0xFFA3E635),
+        new Palette("Ultraviolet", 0xFF312E81, 0xFFC4B5FD),
+        new Palette("Magenta Rush", 0xFF701A75, 0xFFF0ABFC),
+        new Palette("Coral Reef", 0xFF164E63, 0xFF67E8F9),
+        new Palette("Tropical", 0xFF134E4A, 0xFF2DD4BF),
+        new Palette("Mint", 0xFF064E3B, 0xFFA7F3D0),
+        new Palette("Forest", 0xFF14532D, 0xFF86EFAC),
+        new Palette("Pine", 0xFF365314, 0xFFBEF264),
+        new Palette("Lavender", 0xFF4C1D95, 0xFFDDD6FE),
+        new Palette("Lilac", 0xFF581C87, 0xFFE9D5FF),
+        new Palette("Orchid", 0xFF701A75, 0xFFF5D0FE),
+        new Palette("Peach", 0xFF7C2D12, 0xFFFDBA74),
+        new Palette("Sunset", 0xFF7F1D1D, 0xFFFDBA74),
+        new Palette("Dusk", 0xFF312E81, 0xFFA5B4FC),
+        new Palette("Dawn", 0xFF78350F, 0xFFFDE68A),
+        new Palette("Sandstone", 0xFF44403C, 0xFFD6D3D1),
+        new Palette("Copper", 0xFF7C2D12, 0xFFFDBA74),
+        new Palette("Bronze", 0xFF713F12, 0xFFFDE68A),
+        new Palette("Silver", 0xFF334155, 0xFFE2E8F0),
+        new Palette("Platinum", 0xFF1E293B, 0xFFE2E8F0),
+        new Palette("Graphite", 0xFF0F172A, 0xFF64748B),
+        new Palette("Charcoal", 0xFF111827, 0xFF475569),
+        new Palette("Obsidian", 0xFF111827, 0xFF374151),
+        new Palette("Onyx", 0xFF18181B, 0xFFA1A1AA),
+        new Palette("Cloud", 0xFF334155, 0xFFF8FAFC),
+        new Palette("Pearl", 0xFF44403C, 0xFFFAE8FF),
+        new Palette("Denim", 0xFF1E3A8A, 0xFF93C5FD),
+        new Palette("Cobalt", 0xFF1D4ED8, 0xFF60A5FA),
+        new Palette("Indigo", 0xFF312E81, 0xFF818CF8),
+        new Palette("Teal", 0xFF134E4A, 0xFF5EEAD4),
+        new Palette("Turquoise", 0xFF164E63, 0xFF22D3EE),
+        new Palette("Aqua", 0xFF155E75, 0xFF67E8F9),
+        new Palette("Lava", 0xFF450A0A, 0xFFFB7185),
         new Palette("Inferno", 0xFF7F1D1D, 0xFFF97316)
     };
     private static class Palette { final String name; final int start,end; Palette(String n,int s,int e){name=n;start=s;end=e;} }
@@ -155,7 +151,7 @@ public class NovaCustomizationActivity extends BaseFragment {
         if(position<0||position>=rows.size())return; Row r=rows.get(position);
         if(r.id>=2000){ applyPalette(PALETTES[r.id-2000]); return; }
         switch(r.id){
-            case 1001: chooseNumber("Message font size",SharedConfig.fontSize,12,24,n->{SharedConfig.fontSize=n;saveInt("fons_size",n);SharedConfig.fontSizeIsDefault=false;Theme.createCommonMessageResources();listView.getAdapter().notifyDataSetChanged();}); break;
+            case 1001: chooseNumber("Message font size",SharedConfig.fontSize,12,24,n->{SharedConfig.fontSize=n;saveInt("font_size",n);SharedConfig.fontSizeIsDefault=false;Theme.createCommonMessageResources();listView.getAdapter().notifyDataSetChanged();}); break;
             case 1002: chooseNumber("Message bubble corners",SharedConfig.bubbleRadius,8,28,n->{SharedConfig.bubbleRadius=n;saveInt("bubbleRadius",n);listView.getAdapter().notifyDataSetChanged();}); break;
             case 1003: SharedConfig.toggleUseSystemBoldFont();listView.getAdapter().notifyDataSetChanged();break;
             case 1005: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
