@@ -76,10 +76,20 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :TMessagesProj_App:assembleAfatDebug --stacktrace
+          # Verify the generated APK before publishing the artifact.
+          APK_PATH="$(find TMessagesProj_App/build/outputs/apk/afat/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK_PATH"
+          test -s "$APK_PATH"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_PATH"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK_PATH" | tee apk-badging.txt
+          grep -q "package: name='com.nova.chat.beta'" apk-badging.txt
+          mkdir -p dist
+          cp "$APK_PATH" dist/NOVA-CHAT-arm.apk
+          sha256sum dist/NOVA-CHAT-arm.apk | tee dist/SHA256SUMS.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-CHAT-DEBUG-APK
-          path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+          name: NOVA-CHAT-ANDROID-APK
+          path: dist/*
           if-no-files-found: error
