@@ -6,6 +6,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.content.SharedPreferences;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -18,7 +19,6 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Cells.TextCheckCell;
@@ -169,22 +169,21 @@ public class NovaCustomizationActivity extends BaseFragment {
         final int[] selected={current};
         LinearLayout layout=new LinearLayout(getParentActivity());layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(AndroidUtilities.dp(24),AndroidUtilities.dp(8),AndroidUtilities.dp(24),AndroidUtilities.dp(8));
         TextView value=new TextView(getParentActivity());value.setTextSize(18);value.setGravity(Gravity.CENTER);value.setText(String.valueOf(current));layout.addView(value,LayoutHelper.createLinear(-1,40));
-        SeekBarView seek=new SeekBarView(getParentActivity());seek.setProgress((current-min)/(float)(max-min));seek.setDelegate(progress->{selected[0]=min+Math.round(progress*(max-min));value.setText(String.valueOf(selected[0]));});layout.addView(seek,LayoutHelper.createLinear(-1,48));
+        SeekBarView seek=new SeekBarView(getParentActivity());seek.setProgress((current-min)/(float)(max-min));seek.setDelegate((stop, progress)->{selected[0]=min+Math.round(progress*(max-min));value.setText(String.valueOf(selected[0]));});layout.addView(seek,LayoutHelper.createLinear(-1,48));
         AlertDialog.Builder b=new AlertDialog.Builder(getParentActivity());b.setTitle(title);b.setView(layout);b.setNegativeButton("Cancel",null);b.setPositiveButton("Apply",(d,w)->callback.done(selected[0]));showDialog(b.create());
     }
     private void saveInt(String key,int value){MessagesController.getGlobalMainSettings().edit().putInt(key,value).apply();}
     private void applyPalette(Palette palette){
         Theme.ThemeInfo info=Theme.getCurrentTheme();
         if(info==null||info.themeAccentsMap==null||info.themeAccentsMap.isEmpty()){
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, "This theme does not support NOVA accent palettes. Choose a standard theme first.").show();return;
+            Toast.makeText(getParentActivity(), "This theme does not support NOVA palettes. Choose a standard theme first.", Toast.LENGTH_SHORT).show();return;
         }
-        Theme.ThemeAccent accent=info.getAccent(false);
-        if(accent==null){BulletinFactory.of(this).createSimpleBulletin(R.raw.info,"Current theme has no editable accent.").show();return;}
+        Theme.ThemeAccent accent=info.getAccent(true);
+        if(accent==null){Toast.makeText(getParentActivity(), "Current theme has no editable accent.", Toast.LENGTH_SHORT).show();return;}
         accent.accentColor=palette.start;accent.accentColor2=palette.end;accent.myMessagesAccentColor=palette.end;accent.myMessagesGradientAccentColor1=palette.start;accent.myMessagesGradientAccentColor2=palette.end;accent.myMessagesGradientAccentColor3=0;accent.myMessagesAnimated=false;
-        accent.parentTheme=info;accent.id=info.currentAccentId;
+        accent.parentTheme=info;
         Theme.saveThemeAccents(info,true,false,false,false);
-        Theme.applyTheme(info,true,true,false);
-        Theme.applyCommonTheme();Theme.applyChatTheme(false,false);
-        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, "Applied "+palette.name).show();
+        Theme.switchThemeWithReveal(info, Theme.isCurrentThemeNight(), info.currentAccentId, null);
+        Toast.makeText(getParentActivity(), "Applied "+palette.name, Toast.LENGTH_SHORT).show();
     }
 }
