@@ -1,7 +1,6 @@
 package org.telegram.ui;
 
 import android.content.Context;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -15,12 +14,10 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.ui.Components.RecyclerListView;
-import org.telegram.ui.Components.SeekBarView;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -151,9 +148,19 @@ public class NovaCustomizationActivity extends BaseFragment {
         if(position<0||position>=rows.size())return; Row r=rows.get(position);
         if(r.id>=2000){ applyPalette(PALETTES[r.id-2000]); return; }
         switch(r.id){
-            case 1001: chooseNumber("Message font size",SharedConfig.fontSize,12,24,n->{SharedConfig.fontSize=n;saveInt("fons_size",n);SharedConfig.fontSizeIsDefault=false;Theme.createCommonMessageResources();listView.getAdapter().notifyDataSetChanged();}); break;
-            case 1002: chooseNumber("Message bubble corners",SharedConfig.bubbleRadius,8,28,n->{SharedConfig.bubbleRadius=n;saveInt("bubbleRadius",n);listView.getAdapter().notifyDataSetChanged();}); break;
-            case 1003: SharedConfig.toggleUseSystemBoldFont();listView.getAdapter().notifyDataSetChanged();break;
+            case 1001: showNumberPicker("Message font size", SharedConfig.fontSize, 12, 24, n -> {
+                SharedConfig.fontSize = n; saveInt("fons_size", n); SharedConfig.fontSizeIsDefault = false;
+                Theme.createCommonMessageResources();
+                if (listView != null && listView.getAdapter() != null) listView.getAdapter().notifyDataSetChanged();
+            }); break;
+            case 1002: showNumberPicker("Message bubble corners", SharedConfig.bubbleRadius, 8, 28, n -> {
+                SharedConfig.bubbleRadius = n; saveInt("bubbleRadius", n);
+                if (listView != null && listView.getAdapter() != null) listView.getAdapter().notifyDataSetChanged();
+            }); break;
+            case 1003:
+                SharedConfig.toggleUseSystemBoldFont();
+                if (listView != null && listView.getAdapter() != null) listView.getAdapter().notifyDataSetChanged();
+                break;
             case 1005: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
             case 1006: presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));break;
             case 1007: presentFragment(new NotificationsSettingsActivity());break;
@@ -162,15 +169,25 @@ public class NovaCustomizationActivity extends BaseFragment {
         }
     }
     private interface IntCallback { void done(int value); }
-    private void chooseNumber(String title,int current,int min,int max,IntCallback callback){
-        final int[] selected={current};
-        LinearLayout layout=new LinearLayout(getParentActivity());layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(AndroidUtilities.dp(24),AndroidUtilities.dp(8),AndroidUtilities.dp(24),AndroidUtilities.dp(8));
-        TextView value=new TextView(getParentActivity());value.setTextSize(18);value.setGravity(Gravity.CENTER);value.setText(String.valueOf(current));layout.addView(value,LayoutHelper.createLinear(-1,40));
-        SeekBarView seek=new SeekBarView(getParentActivity());seek.setProgress((current-min)/(float)(max-min));seek.setDelegate((stop, progress)->{selected[0]=min+Math.round(progress*(max-min));value.setText(String.valueOf(selected[0]));});layout.addView(seek,LayoutHelper.createLinear(-1,48));
-        AlertDialog.Builder b=new AlertDialog.Builder(getParentActivity());b.setTitle(title);b.setView(layout);b.setNegativeButton("Cancel",null);b.setPositiveButton("Apply",(d,w)->callback.done(selected[0]));showDialog(b.create());
+    private interface IntCallback { void done(int value); }
+    private void showNumberPicker(String title, int current, int min, int max, IntCallback callback) {
+        android.content.Context context = getParentActivity();
+        if (context == null || isFinished) return;
+        String[] values = new String[max - min + 1];
+        for (int i = 0; i < values.length; i++) values[i] = String.valueOf(min + i);
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle(title);
+        builder.setSingleChoiceItems(values, Math.max(0, Math.min(max - min, current - min)), (dialog, which) -> {
+            callback.done(min + which);
+            dialog.dismiss();
+        });
+        builder.setNegativeButton("Cancel", null);
+        showDialog(builder.create());
     }
     private void saveInt(String key,int value){ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", android.app.Activity.MODE_PRIVATE).edit().putInt(key,value).apply();}
     private void applyPalette(Palette palette){
+        if (getParentActivity() == null || isFinished) return;
+        try {
         Theme.ThemeInfo info = Theme.getCurrentTheme();
         if (info == null) {
             Toast.makeText(getParentActivity(), "No active theme is available.", Toast.LENGTH_SHORT).show();
@@ -192,5 +209,8 @@ public class NovaCustomizationActivity extends BaseFragment {
         Theme.saveThemeAccents(info, true, false, false, false);
         Theme.switchThemeWithReveal(info, info == Theme.getCurrentNightTheme(), info.currentAccentId, null);
         Toast.makeText(getParentActivity(), "Applied " + palette.name, Toast.LENGTH_SHORT).show();
+        } catch (Throwable error) {
+            Toast.makeText(getParentActivity(), "Could not apply palette. Please try the native Theme Editor.", Toast.LENGTH_LONG).show();
+        }
     }
 }
