@@ -2,6 +2,8 @@
 <resources>
     <string name="AppName">NOVA CHAT</string>
     <string name="AppNameBeta">NOVA CHAT Beta</string>
+    <string name="NovaCustomization">NOVA Customization</string>
+    <string name="NovaCustomizationInfo">60 palettes, chat bubbles, fonts and appearance</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>
