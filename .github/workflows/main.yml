@@ -58,9 +58,9 @@ jobs:
 
           p = Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
           s = p.read_text()
-          s = re.sub(r'public static int APP_ID\\s*=\\s*\\d+;',
+          s = re.sub(r'public static int APP_ID\s*=\s*\d+;',
                      f'public static int APP_ID = {int(api_id)};', s)
-          s = re.sub(r'public static String APP_HASH\\s*=\\s*"[^"]*";',
+          s = re.sub(r'public static String APP_HASH\s*=\s*"[^\"]*";',
                      f'public static String APP_HASH = "{api_hash}";', s)
           p.write_text(s)
           print("NOVA Telegram API credentials configured.")
