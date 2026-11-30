@@ -169,7 +169,7 @@ public class NovaCustomizationActivity extends BaseFragment {
         SeekBarView seek=new SeekBarView(getParentActivity());seek.setProgress((current-min)/(float)(max-min));seek.setDelegate((stop, progress)->{selected[0]=min+Math.round(progress*(max-min));value.setText(String.valueOf(selected[0]));});layout.addView(seek,LayoutHelper.createLinear(-1,48));
         AlertDialog.Builder b=new AlertDialog.Builder(getParentActivity());b.setTitle(title);b.setView(layout);b.setNegativeButton("Cancel",null);b.setPositiveButton("Apply",(d,w)->callback.done(selected[0]));showDialog(b.create());
     }
-    private void saveInt(String key,int value){MessagesController.getGlobalMainSettings().edit().putInt(key,value).apply();}
+    private void saveInt(String key,int value){ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", android.app.Activity.MODE_PRIVATE).edit().putInt(key,value).apply();}
     private void applyPalette(Palette palette){
         Theme.ThemeInfo info=Theme.getCurrentTheme();
         if(info==null||info.themeAccentsMap==null||info.themeAccentsMap.isEmpty()){
