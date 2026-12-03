@@ -194,4 +194,21 @@ android {
     }
 }
 
-apply plugin: 'com.google.gms.google-services'
+// Firebase configuration currently targets upstream Telegram package IDs.
+// NOVA's application ID is separate; skip Google Services until a NOVA-owned
+// google-services.json with matching package clients is supplied.
+def novaGoogleServicesFile = file('google-services.json')
+def novaFirebaseConfigured = false
+if (novaGoogleServicesFile.exists()) {
+    def novaFirebaseConfig = new groovy.json.JsonSlurper().parse(novaGoogleServicesFile)
+    novaFirebaseConfigured = (novaFirebaseConfig.client ?: []).any { client ->
+        client.client_info?.android_client_info?.package_name == APP_PACKAGE + '.beta' ||
+            client.client_info?.android_client_info?.package_name == APP_PACKAGE
+    }
+}
+if (novaFirebaseConfigured) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.lifecycle('NOVA Firebase client not configured; skipping Google Services plugin for this build.')
+}
+
